@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yonder Mountain • G3 L13 Interactive Storybook Learning</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            parchment: '#FAF6EE',
+            cream: '#FFFDF8',
+            sage: {
+              DEFAULT: '#4E6E58',
+              light: '#7A9A82',
+              soft: '#E6EFE8'
+            },
+            mist: {
+              DEFAULT: '#6B8EA4',
+              light: '#C8DCE8',
+              soft: '#EDF4F8'
+            },
+            amberwarm: {
+              DEFAULT: '#D48B4B',
+              light: '#E8B87D',
+              soft: '#FDF2E4'
+            },
+            ink: {
+              DEFAULT: '#2E2A25',
+              muted: '#615950'
+            }
+          },
+          fontFamily: {
+            serif: ['Lora', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          },
+          boxShadow: {
+            storybook: '0 8px 24px -6px rgba(46, 42, 37, 0.12), 0 2px 6px -1px rgba(46, 42, 37, 0.06)',
+            soft: '0 4px 12px rgba(78, 110, 88, 0.10)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Global storybook parchment background with subtle organic wash */
+    body {
+      background-color: #FAF6EE;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(232, 184, 125, 0.18), transparent 35%),
+        radial-gradient(circle at 88% 12%, rgba(200, 220, 232, 0.28), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(122, 154, 130, 0.12), transparent 45%);
+      color: #2E2A25;
+      overflow-x: hidden;
+    }
+
+    /* Subtle paper grain overlay */
+    .paper-texture {
+      background-image: radial-gradient(rgba(46, 42, 37, 0.03) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+
+    /* 3D Flip Card Styling */
+    .flip-perspective {
+      perspective: 1100px;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.is-flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Language Mode Toggle Visibility */
+    body.mode-en .zh-only {
+      display: none !important;
+    }
+    body.mode-zh .zh-only {
+      display: revert;
+    }
+    body.mode-zh span.zh-only {
+      display: inline;
+    }
+    body.mode-zh div.zh-only,
+    body.mode-zh p.zh-only {
+      display: block;
+    }
+
+    /* Speaking animation on active TTS button */
+    @keyframes speakPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(212, 139, 75, 0.45); }
+      50% { transform: scale(1.06); box-shadow: 0 0 0 6px rgba(212, 139, 75, 0); }
+    }
+    .is-speaking {
+      animation: speakPulse 1.05s infinite ease-in-out;
+      background-color: #D48B4B !important;
+      color: #FFFDF8 !important;
+      border-color: #D48B4B !important;
+    }
+
+    /* Gentle drifting cloud animation */
+    @keyframes driftSlow {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(12px); }
+    }
+    .cloud-drift {
+      animation: driftSlow 9s ease-in-out infinite;
+    }
+    .cloud-drift-reverse {
+      animation: driftSlow 11s ease-in-out infinite reverse;
+    }
+
+    /* Glowing landmark pulse on Story Map */
+    @keyframes landmarkGlow {
+      0%, 100% { r: 16; opacity: 0.35; }
+      50% { r: 23; opacity: 0.1; }
+    }
+    .landmark-pulse {
+      animation: landmarkGlow 2.4s ease-in-out infinite;
+    }
+
+    /* Hide scrollbar for tab strip on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Hand-drawn organic border hint */
+    .hand-card {
+      border: 1.5px solid rgba(78, 110, 88, 0.22);
+      border-radius: 1.25rem;
+      background-color: #FFFDF8;
+      box-shadow: 0 8px 24px -6px rgba(46, 42, 37, 0.1), 0 2px 6px -1px rgba(46, 42, 37, 0.05);
+    }
+
+    /* Smooth tab panel fade-in */
+    .module-panel {
+      animation: fadeSlide 0.35s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="mode-zh min-h-screen font-sans antialiased">
+
+  <!-- =========================================================
+       FIXED TOP CONTROL BAR
+       ========================================================= -->
+  <header class="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-sage/20 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Title Badge -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sage text-cream flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 32 32" class="w-6 h-6" fill="none">
+              <path d="M4 25L13 10L19 18L22 14L28 25H4Z" fill="#E8B87D" stroke="#FFFDF8" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M10 15L13 10L16 15" fill="#FFFDF8" opacity="0.85"/>
+              <path d="M6 8C9 6.5 12 7.5 14 9C16 7.5 19 6.5 22 8" stroke="#C8DCE8" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-serif font-bold text-sm sm:text-base text-ink leading-tight">Yonder Mountain</h1>
+            <p class="text-[11px] sm:text-xs font-medium text-sage tracking-wide">G3 L13 • Cherokee Legend</p>
+          </div>
+        </div>
+
+        <!-- Controls: Language Mode + TTS Speed -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Language Toggle Pill -->
+          <div class="inline-flex items-center bg-parchment border border-sage/25 rounded-full p-0.5 text-xs font-semibold" role="group" aria-label="Language mode">
+            <button id="btn-lang-en" type="button" onclick="setLanguageMode('en')"
+              class="px-3 py-1 rounded-full transition-all text-ink-muted hover:text-ink">
+              English Only
+            </button>
+            <button id="btn-lang-zh" type="button" onclick="setLanguageMode('zh')"
+              class="px-3 py-1 rounded-full transition-all bg-sage text-cream shadow-sm">
+              中文輔助
+            </button>
+          </div>
+
+          <!-- TTS Speed Selector -->
+          <div class="inline-flex items-center gap-1 bg-parchment border border-mist/40 rounded-full px-2.5 py-1 text-xs" role="group" aria-label="Speech speed">
+            <span class="text-mist font-semibold hidden sm:inline">🔊</span>
+            <select id="tts-speed" onchange="setTtsSpeed(this.value)"
+              class="bg-transparent text-ink font-semibold focus:outline-none cursor-pointer pr-1">
+              <option value="0.75">0.75x 慢速</option>
+              <option value="0.9" selected>0.9x 適中</option>
+              <option value="1.0">1.0x 正常</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Learning Progress Bar -->
+      <div class="mt-2 flex items-center gap-2.5">
+        <span class="text-[11px] font-semibold text-ink-muted whitespace-nowrap">
+          Progress <span class="zh-only">學習進度</span>
+        </span>
+        <div class="flex-1 h-2 bg-mist-light/50 rounded-full overflow-hidden border border-sage/15">
+          <div id="overall-progress-bar" class="h-full rounded-full bg-gradient-to-r from-sage-light via-amberwarm to-amberwarm-light transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <span id="overall-progress-text" class="text-[11px] font-bold text-sage min-w-[34px] text-right">0%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MAIN CONTAINER
+       ========================================================= -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+
+    <!-- HERO BANNER: Unified Hand-Drawn Watercolor SVG -->
+    <section class="relative overflow-hidden rounded-3xl border border-sage/20 shadow-storybook bg-gradient-to-b from-mist-light via-amberwarm-soft to-parchment">
+      <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+        <!-- Text Area -->
+        <div class="lg:col-span-5 p-6 sm:p-8 relative z-10 space-y-3">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream/85 border border-amberwarm/40 text-xs font-semibold text-amberwarm">
+            <span>📖</span>
+            <span>Legend</span>
+            <span class="zh-only">• 切羅基族傳說</span>
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+            Yonder Mountain
+          </h2>
+          <p class="font-serif italic text-sage text-sm sm:text-base">
+            A Cherokee Legend • Retold by Robert H. Bushyhead
+          </p>
+          <p class="text-sm text-ink-muted leading-relaxed">
+            Chief Sky seeks a new leader who can climb to the highest peak and see beyond the mountain to people in need.
+            <span class="zh-only block mt-1 text-sage font-medium">
+              天穹酋長年事已高，他透過一場登山試煉，尋找一位能登上最高峰、並看見山外他人需要的新領袖。
+            </span>
+          </p>
+          <div class="pt-1 flex flex-wrap gap-2">
+            <button type="button" onclick="speakText('Yonder Mountain: A Cherokee Legend. Chief Sky seeks a new leader who has climbed to the top of the mountain and seen beyond the mountain to other people who are in need.', this)"
+              class="tts-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-amberwarm text-cream text-xs sm:text-sm font-semibold shadow-soft hover:opacity-95 transition">
+              <span>🔊</span> Listen to Intro <span class="zh-only">聽簡介</span>
+            </button>
+            <button type="button" onclick="switchTab('map')"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cream/90 border border-sage/30 text-sage text-xs sm:text-sm font-semibold hover:bg-sage-soft transition">
+              <span>⛰️</span> Explore Mountain <span class="zh-only">探索山脈</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hand-Drawn Watercolor SVG Banner -->
+        <div class="lg:col-span-7 w-full h-56 sm:h-64 lg:h-72 relative">
+          <svg viewBox="0 0 760 320" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Misty Cherokee mountain peaks at sunrise with a soaring eagle">
+            <defs>
+              <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#6B8EA4" stop-opacity="0.55"/>
+                <stop offset="48%" stop-color="#C8DCE8" stop-opacity="0.85"/>
+                <stop offset="78%" stop-color="#FDF2E4"/>
+                <stop offset="100%" stop-color="#E8B87D" stop-opacity="0.7"/>
+              </linearGradient>
+              <radialGradient id="sunGlow" cx="56%" cy="54%" r="36%">
+                <stop offset="0%" stop-color="#FFFDF8" stop-opacity="0.98"/>
+                <stop offset="35%" stop-color="#E8B87D" stop-opacity="0.65"/>
+                <stop offset="100%" stop-color="#D48B4B" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="mtnFar" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#6B8EA4" stop-opacity="0.75"/>
+                <stop offset="100%" stop-color="#C8DCE8" stop-opacity="0.45"/>
+              </linearGradient>
+              <linearGradient id="mtnMid" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#4E6E58" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#7A9A82" stop-opacity="0.75"/>
+              </linearGradient>
+              <linearGradient id="mtnNear" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#3E5A47"/>
+                <stop offset="100%" stop-color="#4E6E58"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Sky & Sunrise -->
+            <rect width="760" height="320" fill="url(#skyGrad)"/>
+            <circle cx="425" cy="170" r="140" fill="url(#sunGlow)"/>
+            <circle cx="425" cy="170" r="34" fill="#FFFDF8" opacity="0.92"/>
+
+            <!-- Soft Watercolor Clouds -->
+            <g class="cloud-drift" opacity="0.8">
+              <path d="M90 78 C110 56, 152 54, 174 72 C192 68, 212 76, 218 88 C184 94, 122 95, 90 78Z" fill="#FFFDF8"/>
+              <path d="M520 62 C542 42, 588 44, 610 60 C630 58, 650 66, 655 76 C618 82, 550 82, 520 62Z" fill="#FFFDF8"/>
+            </g>
+
+            <!-- Far Misty Mountain Range -->
+            <path d="M-10 250 Q80 150 175 182 Q285 95 395 162 Q495 102 605 170 Q690 120 770 185 L770 320 L-10 320Z" fill="url(#mtnFar)"/>
+            <!-- Mist Ribbon 1 -->
+            <path class="cloud-drift-reverse" d="M-20 202 Q150 178 300 206 Q460 228 620 194 Q710 178 780 196 L780 230 Q620 218 460 242 Q290 230 140 216 L-20 226Z" fill="#FAF6EE" opacity="0.58"/>
+
+            <!-- Mid Mountain Peak (Yonder Mountain) -->
+            <path d="M-10 285 Q120 210 230 225 Q355 110 475 210 Q595 145 770 228 L770 320 L-10 320Z" fill="url(#mtnMid)"/>
+            <!-- Hand-drawn ridge lines -->
+            <path d="M355 128 Q340 162 315 198 M355 128 Q380 160 402 190" stroke="#FAF6EE" stroke-width="2" stroke-linecap="round" opacity="0.45" fill="none"/>
+
+            <!-- Foreground Pine Slopes -->
+            <path d="M-10 320 L-10 245 Q130 228 245 270 Q395 255 540 278 Q660 236 770 252 L770 320Z" fill="url(#mtnNear)"/>
+            <!-- Hand-drawn pine trees -->
+            <g fill="#2E4535" opacity="0.9">
+              <path d="M55 248 L67 212 L79 248Z"/>
+              <path d="M78 256 L92 216 L106 256Z"/>
+              <path d="M115 258 L125 232 L135 258Z"/>
+              <path d="M640 254 L653 216 L666 254Z"/>
+              <path d="M672 252 L686 210 L700 252Z"/>
+              <path d="M708 258 L720 228 L732 258Z"/>
+            </g>
+
+            <!-- Soft Bottom Mist -->
+            <path d="M-10 296 Q160 274 340 296 Q540 315 770 286 L770 320 L-10 320Z" fill="#FAF6EE" opacity="0.42"/>
+
+            <!-- Soaring Eagle Silhouette -->
+            <g transform="translate(495, 76) rotate(-8)">
+              <path d="M0 18 Q18 -6 46 8 Q60 12 72 16 Q56 19 42 15 Q26 11 14 22 Q6 20 0 18Z" fill="#2E2A25" opacity="0.88"/>
+              <path d="M38 14 Q28 2 18 -2 Q32 0 44 12Z" fill="#2E2A25" opacity="0.88"/>
+            </g>
+            <!-- Distant tiny bird -->
+            <path d="M312 88 Q318 82 324 88 Q330 82 336 88" stroke="#2E2A25" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.55"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE NAVIGATION TABS -->
+    <nav class="overflow-x-auto no-scrollbar pb-1" aria-label="Learning modules">
+      <div class="inline-flex min-w-full sm:min-w-0 gap-2 p-1.5 bg-cream/90 border border-sage/20 rounded-2xl shadow-soft">
+        <button type="button" data-tab="vocab" onclick="switchTab('vocab')"
+          class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sage text-cream shadow-sm">
+          <span>1. Vocabulary</span> <span class="zh-only">詞彙</span>
+        </button>
+        <button type="button" data-tab="dictation" onclick="switchTab('dictation')"
+          class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-ink-muted hover:bg-sage-soft hover:text-sage">
+          <span>2. Dictation</span> <span class="zh-only">拼字</span>
+        </button>
+        <button type="button" data-tab="map" onclick="switchTab('map')"
+          class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-ink-muted hover:bg-sage-soft hover:text-sage">
+          <span>3. Story Map</span> <span class="zh-only">地圖</span>
+        </button>
+        <button type="button" data-tab="detective" onclick="switchTab('detective')"
+          class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-ink-muted hover:bg-sage-soft hover:text-sage">
+          <span>4. Detective</span> <span class="zh-only">偵探</span>
+        </button>
+        <button type="button" data-tab="quiz" onclick="switchTab('quiz')"
+          class="tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-ink-muted hover:bg-sage-soft hover:text-sage">
+          <span>5. Quiz & Culture</span> <span class="zh-only">閱讀</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =========================================================
+         MODULE 1: VOCABULARY IN CONTEXT
+         ========================================================= -->
+    <section id="panel-vocab" class="module-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h3 class="font-serif text-2xl font-bold text-ink">
+            Vocabulary in Context <span class="zh-only text-sage text-lg font-sans font-semibold ml-1">詞彙情境卡</span>
+          </h3>
+          <p class="text-sm text-ink-muted">
+            Click any card to flip and read the context sentence.
+            <span class="zh-only">點擊字卡翻面查看例句、同義詞與中文解釋。</span>
+          </p>
+        </div>
+        <div class="text-xs font-semibold text-sage bg-sage-soft px-3 py-1.5 rounded-full self-start sm:self-auto">
+          Flipped: <span id="vocab-count">0</span> / 8
+        </div>
+      </div>
+
+      <!-- 8 Flashcards Grid -->
+      <div id="vocab-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+
+      <!-- Two-Word Sentence Challenge -->
+      <div class="hand-card paper-texture p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="font-serif text-xl font-bold text-ink flex items-center gap-2">
+              <span>✍️</span> Make a Two-Word Sentence Challenge
+            </h4>
+            <p class="text-xs sm:text-sm text-ink-muted mt-0.5">
+              Choose any <strong>2 vocabulary words</strong> below, then write one sentence using both!
+              <span class="zh-only">從下方選出任意 <strong>2 個單字</strong>，試著用它們造出一個完整句子！</span>
+            </p>
+          </div>
+          <button type="button" onclick="resetSentenceChallenge()" class="text-xs font-semibold text-mist hover:underline">
+            Reset <span class="zh-only">重置</span>
+          </button>
+        </div>
+
+        <!-- Word Chips -->
+        <div id="sentence-chips" class="flex flex-wrap gap-2"></div>
+
+        <!-- Starter Sentence Hint -->
+        <div id="starter-box" class="hidden rounded-xl bg-mist-soft border border-mist/30 p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm text-ink">
+            <span class="font-semibold text-mist">Sample Starter:</span>
+            <span id="starter-text" class="italic ml-1"></span>
+          </div>
+          <button type="button" onclick="speakText(document.getElementById('starter-text').textContent, this)"
+            class="tts-btn px-3 py-1 rounded-full bg-cream border border-mist/40 text-mist text-xs font-semibold hover:bg-mist hover:text-cream transition">
+            🔊 Read
+          </button>
+        </div>
+
+        <!-- Input & Feedback -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="two-word-input" type="text" placeholder="Type your sentence here..."
+            class="flex-1 px-4 py-2.5 rounded-xl border border-sage/30 bg-cream text-sm text-ink focus:outline-none focus:ring-2 focus:ring-amberwarm/50" />
+          <button type="button" onclick="checkTwoWordSentence()"
+            class="px-5 py-2.5 rounded-xl bg-sage text-cream text-sm font-semibold hover:opacity-95 transition shrink-0">
+            Check Sentence <span class="zh-only">檢查句子</span>
+          </button>
+        </div>
+        <div id="two-word-feedback" class="hidden text-sm font-medium rounded-xl p-3"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODULE 2: SPELLING DICTATION
+         ========================================================= -->
+    <section id="panel-dictation" class="module-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h3 class="font-serif text-2xl font-bold text-ink">
+            Spelling Dictation <span class="zh-only text-sage text-lg font-sans font-semibold ml-1">拼字聽寫挑戰</span>
+          </h3>
+          <p class="text-sm text-ink-muted">
+            Listen carefully and spell each vocabulary word.
+            <span class="zh-only">仔細聆聽發音或挖空例句，拼出正確單字收集羽毛徽章！</span>
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="shuffleDictation()" class="px-3 py-1.5 rounded-full bg-cream border border-sage/30 text-xs font-semibold text-sage hover:bg-sage-soft transition">
+            🔀 Shuffle <span class="zh-only">洗牌</span>
+          </button>
+          <button type="button" id="btn-retry-missed" onclick="retryMissedDictation()" class="hidden px-3 py-1.5 rounded-full bg-amberwarm-soft border border-amberwarm/40 text-xs font-semibold text-amberwarm hover:bg-amberwarm hover:text-cream transition">
+            ↻ Retry Missed (<span id="missed-count">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <div class="hand-card paper-texture p-6 sm:p-8 max-w-2xl mx-auto space-y-5">
+        <div class="flex items-center justify-between text-xs font-semibold text-ink-muted">
+          <span>Word <span id="dict-index">1</span> of <span id="dict-total">8</span></span>
+          <span class="text-amberwarm flex items-center gap-1">🪶 Score: <span id="dict-score">0</span></span>
+        </div>
+
+        <!-- Feather Badge Tray -->
+        <div id="dict-badges" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Listen Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" onclick="playDictationWord(this)"
+            class="tts-btn flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-sage text-cream font-semibold text-sm shadow-soft hover:opacity-95 transition">
+            <span>🔊</span> Listen Word <span class="zh-only">聽單字</span>
+          </button>
+          <button type="button" onclick="playDictationSentence(this)"
+            class="tts-btn flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-mist text-cream font-semibold text-sm shadow-soft hover:opacity-95 transition">
+            <span>📝</span> Listen in Sentence <span class="zh-only">聽例句挖空</span>
+          </button>
+        </div>
+
+        <!-- Meaning hint (Chinese toggle) -->
+        <div class="text-center text-sm text-sage font-medium zh-only bg-sage-soft/70 py-2 rounded-xl">
+          中文提示：<span id="dict-zh-hint"></span>
+        </div>
+
+        <!-- Letter Hint Display -->
+        <div class="text-center space-y-2">
+          <div id="dict-letter-hint" class="font-mono tracking-[0.35em] text-lg font-bold text-ink min-h-[28px]"></div>
+          <button type="button" onclick="revealDictationHint()"
+            class="text-xs font-semibold text-amberwarm hover:underline">
+            💡 Letter Hint <span class="zh-only">逐字母提示</span>
+          </button>
+        </div>
+
+        <!-- Input & Submit -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="dict-input" type="text" autocomplete="off" spellcheck="false" placeholder="Type the spelling..."
+            onkeydown="if(event.key==='Enter') checkDictation()"
+            class="flex-1 px-4 py-3 rounded-xl border-2 border-sage/30 bg-cream text-base font-medium text-center tracking-wide text-ink focus:outline-none focus:border-amberwarm" />
+          <button type="button" onclick="checkDictation()"
+            class="px-6 py-3 rounded-xl bg-amberwarm text-cream font-semibold text-sm hover:opacity-95 transition">
+            Check <span class="zh-only">檢查</span>
+          </button>
+        </div>
+
+        <!-- Feedback -->
+        <div id="dict-feedback" class="hidden rounded-xl p-3.5 text-sm font-medium text-center"></div>
+
+        <!-- Navigation -->
+        <div class="flex justify-between pt-2 border-t border-sage/15">
+          <button type="button" onclick="moveDictation(-1)" class="text-xs sm:text-sm font-semibold text-ink-muted hover:text-ink">
+            ← Previous
+          </button>
+          <button type="button" onclick="moveDictation(1)" class="text-xs sm:text-sm font-semibold text-sage hover:underline">
+            Next Word →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODULE 3: STORY JOURNEY MAP
+         ========================================================= -->
+    <section id="panel-map" class="module-panel hidden space-y-6">
+      <div>
+        <h3 class="font-serif text-2xl font-bold text-ink">
+          Story Journey Map <span class="zh-only text-sage text-lg font-sans font-semibold ml-1">登山試煉互動地圖</span>
+        </h3>
+        <p class="text-sm text-ink-muted">
+          Click the glowing landmarks along Yonder Mountain from the village to the peak.
+          <span class="zh-only">由下而上點擊山路上的四個發光地點，探索三位勇士的選擇與結果。</span>
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Interactive Bottom-to-Top Mountain SVG -->
+        <div class="lg:col-span-7 hand-card overflow-hidden bg-gradient-to-b from-mist-light via-amberwarm-soft/60 to-sage-soft">
+          <svg viewBox="0 0 600 520" class="w-full h-auto block" role="img" aria-label="Interactive trail map of Yonder Mountain">
+            <defs>
+              <linearGradient id="mapSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#C8DCE8"/>
+                <stop offset="45%" stop-color="#FAF6EE"/>
+                <stop offset="100%" stop-color="#E6EFE8"/>
+              </linearGradient>
+              <linearGradient id="mapSlope" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#6B8EA4"/>
+                <stop offset="32%" stop-color="#7A9A82"/>
+                <stop offset="100%" stop-color="#4E6E58"/>
+              </linearGradient>
+            </defs>
+
+            <rect width="600" height="520" fill="url(#mapSky)"/>
+            <!-- Rising Sun near peak -->
+            <circle cx="300" cy="85" r="56" fill="#E8B87D" opacity="0.45"/>
+            <circle cx="300" cy="85" r="28" fill="#FFFDF8" opacity="0.88"/>
+
+            <!-- Smoke signal curling from beyond the far peak -->
+            <g opacity="0.72">
+              <path d="M475 110 Q462 85 480 65 Q495 48 484 28" stroke="#615950" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.45"/>
+              <path d="M475 110 Q490 92 475 72 Q462 55 478 36" stroke="#FAF6EE" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+            </g>
+            <!-- Distant Mountain behind right -->
+            <path d="M360 220 Q475 95 600 220 L600 320 L360 320Z" fill="#6B8EA4" opacity="0.5"/>
+
+            <!-- Main Yonder Mountain Body -->
+            <path d="M-10 520 L-10 420 Q120 290 215 170 Q275 85 300 72 Q325 85 385 170 Q480 290 610 420 L610 520Z" fill="url(#mapSlope)"/>
+            <!-- Snow / Mist Cap -->
+            <path d="M262 120 Q285 82 300 72 Q315 82 338 120 Q315 130 300 116 Q285 130 262 120Z" fill="#FAF6EE" opacity="0.85"/>
+
+            <!-- Winding Hand-drawn Trail -->
+            <path d="M180 448 C280 420, 420 390, 392 335 C360 278, 175 280, 198 220 C215 175, 290 155, 300 105"
+              stroke="#FAF6EE" stroke-width="9" stroke-dasharray="14 9" stroke-linecap="round" fill="none" opacity="0.88"/>
+
+            <!-- Trees & Village Details at bottom -->
+            <g fill="#2E4535" opacity="0.75">
+              <path d="M72 470 L86 432 L100 470Z"/>
+              <path d="M106 476 L118 446 L130 476Z"/>
+              <path d="M480 468 L496 424 L512 468Z"/>
+              <path d="M518 475 L532 440 L546 475Z"/>
+            </g>
+            <!-- Cherokee Village Lodges -->
+            <g transform="translate(118, 430)">
+              <path d="M0 24 Q20 2 40 24Z" fill="#D48B4B" stroke="#2E2A25" stroke-width="1.5"/>
+              <path d="M46 28 Q64 8 82 28Z" fill="#E8B87D" stroke="#2E2A25" stroke-width="1.5"/>
+            </g>
+
+            <!-- Sparkle stars near Black Bear spot -->
+            <g fill="#FFFDF8">
+              <circle cx="366" cy="340" r="3"/>
+              <circle cx="422" cy="328" r="2.5"/>
+              <circle cx="406" cy="362" r="3"/>
+            </g>
+
+            <!-- Herbs near Gray Wolf spot -->
+            <g stroke="#E6EFE8" stroke-width="2" fill="none" stroke-linecap="round">
+              <path d="M168 232 Q160 218 168 206 Q176 218 168 232"/>
+              <path d="M226 238 Q220 226 226 214 Q232 226 226 238"/>
+            </g>
+
+            <!-- 4 CLICKABLE LANDMARKS -->
+            <!-- 1. Village (Chief Sky) -->
+            <g class="cursor-pointer" onclick="selectLandmark(0)" role="button" tabindex="0" aria-label="Village Start: Chief Sky">
+              <circle cx="180" cy="448" r="20" fill="#D48B4B" class="landmark-pulse"/>
+              <circle id="lm-circle-0" cx="180" cy="448" r="15" fill="#D48B4B" stroke="#FFFDF8" stroke-width="3"/>
+              <text x="180" y="453" text-anchor="middle" fill="#FFFDF8" font-size="12" font-weight="700">1</text>
+              <rect x="202" y="433" width="128" height="28" rx="14" fill="#FFFDF8" stroke="#4E6E58" stroke-width="1.2" opacity="0.95"/>
+              <text x="266" y="451" text-anchor="middle" fill="#2E2A25" font-size="11.5" font-weight="700">Village • Chief Sky</text>
+            </g>
+
+            <!-- 2. Halfway (Black Bear) -->
+            <g class="cursor-pointer" onclick="selectLandmark(1)" role="button" tabindex="0" aria-label="Halfway: Black Bear">
+              <circle cx="392" cy="335" r="20" fill="#E8B87D" class="landmark-pulse"/>
+              <circle id="lm-circle-1" cx="392" cy="335" r="15" fill="#E8B87D" stroke="#FFFDF8" stroke-width="3"/>
+              <text x="392" y="340" text-anchor="middle" fill="#2E2A25" font-size="12" font-weight="700">2</text>
+              <rect x="218" y="320" width="154" height="28" rx="14" fill="#FFFDF8" stroke="#4E6E58" stroke-width="1.2" opacity="0.95"/>
+              <text x="295" y="338" text-anchor="middle" fill="#2E2A25" font-size="11.5" font-weight="700">Stones • Black Bear</text>
+            </g>
+
+            <!-- 3. Higher Up (Gray Wolf) -->
+            <g class="cursor-pointer" onclick="selectLandmark(2)" role="button" tabindex="0" aria-label="Higher Up: Gray Wolf">
+              <circle cx="198" cy="220" r="20" fill="#4E6E58" class="landmark-pulse"/>
+              <circle id="lm-circle-2" cx="198" cy="220" r="15" fill="#4E6E58" stroke="#FFFDF8" stroke-width="3"/>
+              <text x="198" y="225" text-anchor="middle" fill="#FFFDF8" font-size="12" font-weight="700">3</text>
+              <rect x="220" y="205" width="144" height="28" rx="14" fill="#FFFDF8" stroke="#4E6E58" stroke-width="1.2" opacity="0.95"/>
+              <text x="292" y="223" text-anchor="middle" fill="#2E2A25" font-size="11.5" font-weight="700">Herbs • Gray Wolf</text>
+            </g>
+
+            <!-- 4. Peak (Soaring Eagle) -->
+            <g class="cursor-pointer" onclick="selectLandmark(3)" role="button" tabindex="0" aria-label="The Peak: Soaring Eagle">
+              <circle cx="300" cy="105" r="22" fill="#6B8EA4" class="landmark-pulse"/>
+              <circle id="lm-circle-3" cx="300" cy="105" r="16" fill="#6B8EA4" stroke="#FFFDF8" stroke-width="3"/>
+              <text x="300" y="110" text-anchor="middle" fill="#FFFDF8" font-size="12" font-weight="700">4</text>
+              <rect x="208" y="42" width="184" height="28" rx="14" fill="#FFFDF8" stroke="#6B8EA4" stroke-width="1.4" opacity="0.96"/>
+              <text x="300" y="60" text-anchor="middle" fill="#2E2A25" font-size="11.5" font-weight="700">Peak • Soaring Eagle</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Story Detail Card -->
+        <div class="lg:col-span-5 hand-card paper-texture p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span id="lm-badge" class="px-3 py-1 rounded-full bg-amberwarm-soft text-amberwarm text-xs font-bold">Stop 1 • Village</span>
+            <button type="button" id="lm-tts-btn" onclick="speakLandmark(this)"
+              class="tts-btn px-3 py-1.5 rounded-full bg-sage text-cream text-xs font-semibold hover:opacity-95 transition">
+              🔊 Read Aloud
+            </button>
+          </div>
+          <h4 id="lm-title" class="font-serif text-2xl font-bold text-ink">Chief Sky Gives the Test</h4>
+          <p id="lm-zh-title" class="zh-only text-sage font-semibold text-sm -mt-2"></p>
+          <p id="lm-body" class="text-sm text-ink leading-relaxed"></p>
+          <p id="lm-zh-body" class="zh-only text-sm text-ink-muted bg-parchment border-l-4 border-sage/40 pl-3 py-2 rounded-r-lg leading-relaxed"></p>
+          <div class="pt-2 border-t border-sage/15 flex items-center justify-between text-xs text-ink-muted">
+            <span>Explored: <strong id="lm-explored" class="text-sage">1</strong> / 4</span>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="selectLandmark((currentLandmark+3)%4)" class="px-2.5 py-1 rounded-lg border border-sage/25 hover:bg-sage-soft">Prev</button>
+              <button type="button" onclick="selectLandmark((currentLandmark+1)%4)" class="px-2.5 py-1 rounded-lg bg-sage-soft text-sage font-semibold hover:bg-sage hover:text-cream transition">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Character Comparison Match Activity -->
+      <div class="hand-card paper-texture p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="font-serif text-xl font-bold text-ink">
+              Character Comparison Match <span class="zh-only text-sage text-base font-sans font-semibold">角色配對比較</span>
+            </h4>
+            <p class="text-xs sm:text-sm text-ink-muted">
+              Select the matching story clue for each character.
+              <span class="zh-only">幫每位角色選出正確的物品、事件或任務！</span>
+            </p>
+          </div>
+          <button type="button" onclick="checkCharacterMatches()"
+            class="px-5 py-2 rounded-full bg-amberwarm text-cream text-xs sm:text-sm font-semibold shadow-soft hover:opacity-95 transition">
+            Check Matches <span class="zh-only">核對配對</span>
+          </button>
+        </div>
+
+        <div id="match-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div id="match-feedback" class="hidden rounded-xl p-3.5 text-sm font-medium"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODULE 4: LANGUAGE DETECTIVE
+         ========================================================= -->
+    <section id="panel-detective" class="module-panel hidden space-y-6">
+      <div>
+        <h3 class="font-serif text-2xl font-bold text-ink">
+          Language Detective: Writer's Words <span class="zh-only text-sage text-lg font-sans font-semibold ml-1">同義詞偵探</span>
+        </h3>
+        <p class="text-sm text-ink-muted">
+          Choose the best synonym to replace the highlighted vocabulary word, then compare how the meaning is similar or different.
+          <span class="zh-only">選出最合適的同義詞替換畫底線的單字，並觀察語氣細微差異。</span>
+        </p>
+      </div>
+
+      <div id="detective-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+
+    <!-- =========================================================
+         MODULE 5: READING COMPREHENSION & CULTURE
+         ========================================================= -->
+    <section id="panel-quiz" class="module-panel hidden space-y-6">
+      <!-- Background Info Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="hand-card p-4 bg-amberwarm-soft/60 border-amberwarm/30">
+          <div class="text-xs font-bold text-amberwarm uppercase tracking-wider">Genre 文體</div>
+          <div class="font-serif font-bold text-ink mt-1">Legend (傳說)</div>
+          <p class="text-xs text-ink-muted mt-1">Old story told for many years; events may or may not be true.</p>
+        </div>
+        <div class="hand-card p-4 bg-sage-soft/70 border-sage/30">
+          <div class="text-xs font-bold text-sage uppercase tracking-wider">Storyteller 說書人</div>
+          <div class="font-serif font-bold text-ink mt-1">Robert H. Bushyhead</div>
+          <p class="text-xs text-ink-muted mt-1">Eastern Band of Cherokee (NC). Compared Cherokee to a flowing waterfall.</p>
+        </div>
+        <div class="hand-card p-4 bg-mist-soft/80 border-mist/30">
+          <div class="text-xs font-bold text-mist uppercase tracking-wider">Writer 作者</div>
+          <div class="font-serif font-bold text-ink mt-1">Kay Thorpe Bannon</div>
+          <p class="text-xs text-ink-muted mt-1">Worked with the Bushyhead family for 15 years on language restoration.</p>
+        </div>
+        <div class="hand-card p-4 bg-cream border-sage/25">
+          <div class="text-xs font-bold text-ink-muted uppercase tracking-wider">Illustrator 插畫家</div>
+          <div class="font-serif font-bold text-ink mt-1">Christina Rodonis</div>
+          <p class="text-xs text-ink-muted mt-1">Created art with watercolors, pastels, and colored pencils.</p>
+        </div>
+      </div>
+
+      <!-- Multiple Choice Comprehension Quiz -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-2xl font-bold text-ink">
+            Reading Comprehension <span class="zh-only text-sage text-lg font-sans font-semibold ml-1">閱讀理解測驗</span>
+          </h3>
+          <span class="px-3 py-1 rounded-full bg-sage-soft text-sage text-xs font-bold">
+            Score: <span id="quiz-score">0</span> / 6
+          </span>
+        </div>
+        <div id="quiz-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </div>
+
+      <!-- Essential Question Reflection Card -->
+      <div class="hand-card paper-texture p-6 space-y-4 bg-gradient-to-br from-cream to-mist-soft/50">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-mist uppercase tracking-wider">Essential Question • 核心問題思考</div>
+            <h4 class="font-serif text-xl sm:text-2xl font-bold text-ink mt-1">
+              Why are stories from different cultures important?
+            </h4>
+            <p class="zh-only text-sm text-sage font-medium mt-0.5">為什麼來自不同文化的故事很重要？</p>
+          </div>
+          <button type="button" onclick="speakText('Why are stories from different cultures important?', this)"
+            class="tts-btn px-3.5 py-2 rounded-full bg-mist text-cream text-xs font-semibold hover:opacity-95 transition">
+            🔊 Listen
+          </button>
+        </div>
+
+        <p class="text-xs text-ink-muted">
+          Tap a sentence starter to practice speaking or add it to your reflection:
+          <span class="zh-only">點擊下方引導句型聽發音或放入作答框：</span>
+        </p>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="useStarter('Stories from different cultures teach us how to ')"
+            class="px-3 py-1.5 rounded-full bg-cream border border-mist/40 text-xs font-medium text-ink hover:bg-mist-soft transition">
+            "Stories from different cultures teach us how to..."
+          </button>
+          <button type="button" onclick="useStarter('They help us understand people who ')"
+            class="px-3 py-1.5 rounded-full bg-cream border border-mist/40 text-xs font-medium text-ink hover:bg-mist-soft transition">
+            "They help us understand people who..."
+          </button>
+          <button type="button" onclick="useStarter('Legends keep languages and traditions alive because ')"
+            class="px-3 py-1.5 rounded-full bg-cream border border-mist/40 text-xs font-medium text-ink hover:bg-mist-soft transition">
+            "Legends keep languages and traditions alive because..."
+          </button>
+        </div>
+
+        <textarea id="eq-textarea" rows="3" placeholder="Write your idea here..."
+          class="w-full p-3.5 rounded-xl border border-sage/30 bg-cream text-sm text-ink focus:outline-none focus:ring-2 focus:ring-mist/50"></textarea>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="speakReflection(this)"
+            class="tts-btn px-4 py-2 rounded-full bg-sage text-cream text-xs font-semibold hover:opacity-95 transition">
+            🔊 Read My Answer
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-6 py-8 text-center text-xs text-ink-muted">
+    Grade 3 Journeys Lesson 13 • <em>Yonder Mountain: A Cherokee Legend</em> • Interactive Storybook Learning Web App
+  </footer>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT
+       ========================================================= -->
+  <script>
+    /* ---------------------------------------------------------
+       GLOBAL STATE & TTS ENGINE
+       --------------------------------------------------------- */
+    let currentLang = 'zh'; // 'en' or 'zh'
+    let ttsSpeed = 0.9;
+    let currentLandmark = 0;
+
+    // Progress tracking sets
+    const progressState = {
+      flipped: new Set(),
+      dictCorrect: new Set(),
+      landmarks: new Set([0]),
+      matchedDone: false,
+      detectiveDone: new Set(),
+      quizDone: new Set()
+    };
+
+    function updateProgress() {
+      // Weighted total across 5 modules = 100%
+      const vScore = (progressState.flipped.size / 8) * 20;
+      const dScore = (progressState.dictCorrect.size / 8) * 25;
+      const mScore = (progressState.landmarks.size / 4) * 15 + (progressState.matchedDone ? 10 : 0);
+      const lScore = (progressState.detectiveDone.size / 6) * 15;
+      const qScore = (progressState.quizDone.size / 6) * 15;
+      const total = Math.round(vScore + dScore + mScore + lScore + qScore);
+      document.getElementById('overall-progress-bar').style.width = total + '%';
+      document.getElementById('overall-progress-text').textContent = total + '%';
+    }
+
+    function setLanguageMode(mode) {
+      currentLang = mode;
+      document.body.classList.toggle('mode-en', mode === 'en');
+      document.body.classList.toggle('mode-zh', mode === 'zh');
+
+      const btnEn = document.getElementById('btn-lang-en');
+      const btnZh = document.getElementById('btn-lang-zh');
+      if (mode === 'en') {
+        btnEn.className = 'px-3 py-1 rounded-full transition-all bg-sage text-cream shadow-sm';
+        btnZh.className = 'px-3 py-1 rounded-full transition-all text-ink-muted hover:text-ink';
+      } else {
+        btnZh.className = 'px-3 py-1 rounded-full transition-all bg-sage text-cream shadow-sm';
+        btnEn.className = 'px-3 py-1 rounded-full transition-all text-ink-muted hover:text-ink';
+      }
+    }
+
+    function setTtsSpeed(val) {
+      ttsSpeed = parseFloat(val) || 0.9;
+    }
+
+    function speakText(text, btnEl) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      document.querySelectorAll('.is-speaking').forEach(el => el.classList.remove('is-speaking'));
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = ttsSpeed;
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find(v => v.lang === 'en-US') || voices.find(v => v.lang.startsWith('en'));
+      if (enVoice) utter.voice = enVoice;
+
+      if (btnEl) {
+        btnEl.classList.add('is-speaking');
+        utter.onend = () => btnEl.classList.remove('is-speaking');
+        utter.onerror = () => btnEl.classList.remove('is-speaking');
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Tab switching
+    function switchTab(tabId) {
+      document.querySelectorAll('.module-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('panel-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.dataset.tab === tabId) {
+          b.className = 'tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-sage text-cream shadow-sm';
+        } else {
+          b.className = 'tab-btn flex-1 sm:flex-none whitespace-nowrap px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-ink-muted hover:bg-sage-soft hover:text-sage';
+        }
+      });
+    }
+
+    /* ---------------------------------------------------------
+       MODULE 1 DATA: 8 VOCABULARY WORDS + HAND-DRAWN SVGs
+       --------------------------------------------------------- */
+    const vocabData = [
+      {
+        word: 'examined',
+        pos: 'v.',
+        sentence: 'The hiker examined the tree and saw claw marks left by bears.',
+        sentenceZh: '健行者仔細檢查了那棵樹，看到了熊留下的爪痕。',
+        zh: '仔細檢查；查看',
+        synonym: 'looked closely at',
+        synonymZh: '仔細觀察',
+        svg: `<svg viewBox="0 0 120 80" class="w-full h-24 rounded-xl bg-sage-soft">
+                <rect x="24" y="10" width="26" height="62" rx="4" fill="#A37C58" stroke="#2E2A25" stroke-width="1.5"/>
+                <path d="M30 28L42 42M34 24L45 37M28 35L38 48" stroke="#2E2A25" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="72" cy="40" r="16" fill="#C8DCE8" stroke="#4E6E58" stroke-width="3"/>
+                <path d="M84 52L98 66" stroke="#2E2A25" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="67" cy="35" r="3" fill="#FFFDF8" opacity="0.8"/>
+              </svg>`
+      },
+      {
+        word: 'peak',
+        pos: 'n.',
+        sentence: 'This goat lives near the peak, or top, of a mountain. It likes high, rocky cliffs.',
+        sentenceZh: '這隻山羊住在山頂（或頂端）附近。牠喜歡高聳、佈滿岩石的懸崖。',
+        zh: '山頂；巔峰',
+        synonym: 'top',
+        synonymZh: '頂端',
+        svg: `<svg viewBox="0 0 120 80" class="w-full h-24 rounded-xl bg-mist-soft">
+                <path d="M12 72L56 16L108 72Z" fill="#6B8EA4" stroke="#2E2A25" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M40 36L56 16L74 38L62 32L55 39L48 31Z" fill="#FFFDF8"/>
+                <circle cx="56" cy="12" r="4" fill="#E8B87D"/>
+                <path d="M14 26Q24 18 34 26" stroke="#FFFDF8" stroke-width="4" stroke-linecap="round" fill="none"/>
+              </svg>`
+      },
+      {
+        word: 'fondly',
+        pos: 'adv.',
+        sentence: 'Wolf mothers treat their pups fondly. They are always kind and gentle.',
+        sentenceZh: '狼媽媽對待幼崽非常溫柔慈愛。牠們總是既友善又溫和。',
+        zh: '慈愛地；溫柔地；深情地',
+        synonym: 'lovingly / kindly',
+        synonymZh: '友善溫柔地',
+        svg: `<svg viewBox="0 0 120 80" class="w-full h-24 rounded-xl bg-amberwarm-soft">
+                <circle cx="60" cy="44" r="24" fill="#E8B87D" opacity="0.35"/>
+                <path d="M60 56 C44 46, 36 32, 46 24 C52 20, 58 24, 60 30 C62 24, 68 20, 74 24 C84 32, 76 46, 60 56Z" fill="#D48B4B" stroke="#2E2A25" stroke-width="1.5"/>
+                <circle cx="50" cy="34" r="2" fill="#FFFDF8" opacity="0.7"/>
+              </svg>`
+      },
+      {
+        word: 'steep',
+        pos: 'adj.',
+        sentence: 'This mountain is steep. It reaches straight up into the sky!',
+        sentenceZh: '這座山非常陡峭，筆直地聳入天空！',
+        zh: '陡峭的',
+        synonym: 'nearly straight up and down',
+        synonymZh: '幾乎垂直陡升的',
+        svg: `<svg viewBox="0 0 120 80" class="w-full h-24 rounded-xl bg-mist-soft">
+                <path d="M16 74L72 10L106 74Z" fill="#4E6E58" stroke="#2E2A25" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M16 74L72 10" stroke="#E8B87D" stroke-width="2.5" stroke-dasharray="4 4"/>
+                <path d="M22 46L44 22M44 22H36M44 22V30" stroke="#D48B4B" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+              </svg>`
+      },
+      {
+        word: 'rugged',
+        pos: 'adj.',
+        sentence: 'Riders on rugged trails go slowly to avoid bumps, rocks, and holes.',
+        sentenceZh: '騎馬走在崎嶇小徑上的人會慢慢走，以避開顛簸、石塊和坑洞。',
+        zh: '崎嶇的；凹凸不平的',
+        synonym: 'rough and rocky',
+        synonymZh: '粗糙多石的',
+        svg: `<svg viewBox="0 0 120 80" class="w-full h-24 rounded-xl bg-parchment">
+                <path d="M8 58L28 48L48 60L70 42L92 58L114 48L114 74L8 74Z" fill="#A37C58" stroke="#2E2A25" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="34" cy="60" r="6" fill="#6B8EA4" stroke="#2E2A25" stroke-width="1.2"/>
+                <circle cx="76" cy="58" r="8" fill="#615950" stroke="#2E2A25" stroke-width="1.2"/>
+                <circle cx="56" cy="64" r="4" fill="#E8B87D"/>
+              </svg>`
+      },
+      {
+        word: 'mist',
+        pos: 'n.',
+        sentence: 'Most animals enjoy a gentle mist but look for shelter in pouring rain.',
+        sentenceZh: '大多數動物喜歡輕柔的薄霧，但在傾盆大雨中會尋找遮蔽處。',
+        zh: '薄霧；雲霧',
+        synonym: 'light fog',
+        synonymZh: '輕霧',
+        svg: `<svg viewBox="0 0 120 80" class="w-full h-24 rounded-xl bg-mist-light/60">
+                <path d="M10 68Q40 30 70 50Q92 26 112 68Z" fill="#7A9A82" opacity="0.7"/>
+                <path d="M12 40Q40 30 68 40T110 38" stroke="#FFFDF8" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.88"/>
+                <path d="M18 56Q48 48 80 56T108 54" stroke="#FFFDF8" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.78"/>
+              </svg>`
+      },
+      {
+        word: 'pausing',
+        pos: 'v.',
+        sentence: 'The buffalo in this stream is pausing, or stopping briefly, to drink.',
+        sentenceZh: '溪流裡的這頭水牛正暫停下來喝水。',
+        zh: '暫停；短暫停留',
+        synonym: 'stopping briefly',
+        synonymZh: '短暫停下',
+        svg: `<svg viewBox="0 0 120 80" class="w-full h-24 rounded-xl bg-mist-soft">
+                <circle cx="60" cy="40" r="24" fill="#C8DCE8" stroke="#4E6E58" stroke-width="2"/>
+                <rect x="49" y="28" width="8" height="24" rx="3" fill="#4E6E58"/>
+                <rect x="63" y="28" width="8" height="24" rx="3" fill="#4E6E58"/>
+                <path d="M18 66Q40 60 60 66T102 66" stroke="#6B8EA4" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              </svg>`
+      },
+      {
+        word: 'pleaded',
+        pos: 'v.',
+        sentence: 'This hungry eaglet pleaded with, or begged, its mother for food.',
+        sentenceZh: '這隻飢餓的小鷹向媽媽哀求食物。',
+        zh: '懇求；哀求',
+        synonym: 'begged',
+        synonymZh: '祈求、哀求',
+        svg: `<svg viewBox="0 0 120 80" class="w-full h-24 rounded-xl bg-amberwarm-soft">
+                <path d="M24 58Q60 72 96 58Q82 48 60 50Q38 48 24 58Z" fill="#A37C58" stroke="#2E2A25" stroke-width="1.4"/>
+                <circle cx="52" cy="36" r="10" fill="#615950" stroke="#2E2A25" stroke-width="1.4"/>
+                <path d="M60 32L72 28L62 39Z" fill="#E8B87D" stroke="#2E2A25" stroke-width="1.2"/>
+                <circle cx="55" cy="33" r="1.5" fill="#FFFDF8"/>
+                <path d="M74 22L82 18M76 28L84 26" stroke="#D48B4B" stroke-width="2" stroke-linecap="round"/>
+              </svg>`
+      }
+    ];
+
+    function renderVocabCards() {
+      const grid = document.getElementById('vocab-grid');
+      grid.innerHTML = vocabData.map((item, idx) => `
+        <div class="flip-perspective h-72 cursor-pointer flip-card" id="vcard-${idx}" onclick="flipVocabCard(${idx})">
+          <div class="flip-inner">
+            <!-- Front -->
+            <div class="flip-front hand-card p-4 flex flex-col justify-between">
+              ${item.svg}
+              <div class="text-center mt-2">
+                <h4 class="font-serif text-xl font-bold text-ink leading-tight">${item.word}</h4>
+                <p class="text-xs text-ink-muted italic mt-0.5">${item.pos}</p>
+                <p class="zh-only zh-text text-sm font-bold text-amberwarm mt-1">${item.zh}</p>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] font-medium text-mist">Tap to flip ↻</span>
+                <button type="button" onclick="event.stopPropagation(); speakText('${item.word}', this)"
+                  class="tts-btn px-2.5 py-1 rounded-full bg-sage-soft text-sage text-xs font-bold hover:bg-sage hover:text-cream transition">
+                  🔊
+                </button>
+              </div>
+            </div>
+            <!-- Back -->
+            <div class="flip-back hand-card p-4 flex flex-col justify-between bg-cream border-amberwarm/40">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <span class="font-serif font-bold text-sage text-base">${item.word}</span>
+                    <span class="zh-only zh-text text-xs font-bold text-amberwarm ml-1.5">${item.zh}</span>
+                  </div>
+                  <button type="button" onclick="event.stopPropagation(); speakText('${item.sentence.replace(/'/g, "\\'")}', this)"
+                    class="tts-btn shrink-0 px-2.5 py-1 rounded-full bg-amberwarm-soft text-amberwarm text-xs font-bold hover:bg-amberwarm hover:text-cream transition">
+                    🔊 Sentence
+                  </button>
+                </div>
+                <p class="text-xs sm:text-sm text-ink leading-relaxed">${item.sentence}</p>
+                <p class="zh-only zh-text text-xs text-ink-muted bg-parchment/90 border-l-2 border-amberwarm/60 pl-2.5 py-1.5 rounded-r-lg leading-relaxed">
+                  ${item.sentenceZh}
+                </p>
+              </div>
+              <div class="space-y-1 pt-2 border-t border-sage/15">
+                <div class="text-xs text-mist font-semibold">
+                  ≈ ${item.synonym} <span class="zh-only zh-text text-ink-muted font-medium">(${item.synonymZh})</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function flipVocabCard(idx) {
+      const card = document.getElementById('vcard-' + idx);
+      card.classList.toggle('is-flipped');
+      progressState.flipped.add(idx);
+      document.getElementById('vocab-count').textContent = progressState.flipped.size;
+      updateProgress();
+    }
+
+    // Two-Word Sentence Challenge
+    let selectedTwoWords = [];
+
+    function renderSentenceChips() {
+      const wrap = document.getElementById('sentence-chips');
+      wrap.innerHTML = vocabData.map(v => `
+        <button type="button" data-word="${v.word}" onclick="toggleSentenceChip('${v.word}', this)"
+          class="chip-btn px-3 py-1.5 rounded-full border border-sage/30 bg-cream text-xs font-semibold text-ink hover:bg-sage-soft transition">
+          ${v.word}
+        </button>
+      `).join('');
+    }
+
+    function toggleSentenceChip(word, btn) {
+      if (selectedTwoWords.includes(word)) {
+        selectedTwoWords = selectedTwoWords.filter(w => w !== word);
+        btn.className = 'chip-btn px-3 py-1.5 rounded-full border border-sage/30 bg-cream text-xs font-semibold text-ink hover:bg-sage-soft transition';
+      } else {
+        if (selectedTwoWords.length >= 2) {
+          const old = selectedTwoWords.shift();
+          const oldBtn = document.querySelector(`.chip-btn[data-word="${old}"]`);
+          if (oldBtn) oldBtn.className = 'chip-btn px-3 py-1.5 rounded-full border border-sage/30 bg-cream text-xs font-semibold text-ink hover:bg-sage-soft transition';
+        }
+        selectedTwoWords.push(word);
+        btn.className = 'chip-btn px-3 py-1.5 rounded-full border border-amberwarm bg-amberwarm text-xs font-semibold text-cream shadow-sm';
+      }
+
+      const starterBox = document.getElementById('starter-box');
+      if (selectedTwoWords.length === 2) {
+        document.getElementById('starter-text').textContent =
+          `After ${selectedTwoWords[0] === 'pausing' ? 'pausing' : 'climbing'}, I ${selectedTwoWords[0]} near the ${selectedTwoWords[1]}.`;
+        starterBox.classList.remove('hidden');
+      } else {
+        starterBox.classList.add('hidden');
+      }
+    }
+
+    function checkTwoWordSentence() {
+      const fb = document.getElementById('two-word-feedback');
+      const txt = document.getElementById('two-word-input').value.trim().toLowerCase();
+      fb.classList.remove('hidden');
+
+      if (selectedTwoWords.length < 2) {
+        fb.className = 'text-sm font-medium rounded-xl p-3 bg-amberwarm-soft text-amberwarm border border-amberwarm/30';
+        fb.textContent = 'Please select 2 vocabulary words first! / 請先選擇 2 個單字。';
+        return;
+      }
+      const hasFirst = txt.includes(selectedTwoWords[0].toLowerCase());
+      const hasSecond = txt.includes(selectedTwoWords[1].toLowerCase());
+      if (hasFirst && hasSecond) {
+        fb.className = 'text-sm font-medium rounded-xl p-3 bg-sage-soft text-sage border border-sage/30';
+        fb.textContent = `Great job! Your sentence uses both "${selectedTwoWords[0]}" and "${selectedTwoWords[1]}". 🌟`;
+      } else {
+        fb.className = 'text-sm font-medium rounded-xl p-3 bg-amberwarm-soft text-ink border border-amberwarm/40';
+        fb.textContent = `Almost there! Make sure to include both "${selectedTwoWords[0]}" and "${selectedTwoWords[1]}".`;
+      }
+    }
+
+    function resetSentenceChallenge() {
+      selectedTwoWords = [];
+      document.getElementById('two-word-input').value = '';
+      document.getElementById('starter-box').classList.add('hidden');
+      document.getElementById('two-word-feedback').classList.add('hidden');
+      renderSentenceChips();
+    }
+
+    /* ---------------------------------------------------------
+       MODULE 2: SPELLING DICTATION
+       --------------------------------------------------------- */
+    let dictOrder = vocabData.map((_, i) => i);
+    let dictPos = 0;
+    let dictHintLen = 0;
+    let missedSet = new Set();
+
+    function renderDictation() {
+      const item = vocabData[dictOrder[dictPos]];
+      document.getElementById('dict-index').textContent = dictPos + 1;
+      document.getElementById('dict-total').textContent = dictOrder.length;
+      document.getElementById('dict-score').textContent = progressState.dictCorrect.size;
+      document.getElementById('dict-zh-hint').textContent = item.zh;
+      document.getElementById('dict-input').value = '';
+      document.getElementById('dict-feedback').classList.add('hidden');
+      dictHintLen = 0;
+      document.getElementById('dict-letter-hint').textContent = '_ '.repeat(item.word.length).trim();
+
+      // Feather badges
+      document.getElementById('dict-badges').innerHTML = vocabData.map((v, i) => `
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${progressState.dictCorrect.has(i) ? 'bg-amberwarm text-cream' : 'bg-parchment text-ink-muted border border-sage/20'}">
+          ${progressState.dictCorrect.has(i) ? '🪶 ' + v.word : '○'}
+        </span>
+      `).join('');
+
+      const retryBtn = document.getElementById('btn-retry-missed');
+      document.getElementById('missed-count').textContent = missedSet.size;
+      retryBtn.classList.toggle('hidden', missedSet.size === 0);
+    }
+
+    function playDictationWord(btn) {
+      speakText(vocabData[dictOrder[dictPos]].word, btn);
+    }
+
+    function playDictationSentence(btn) {
+      const item = vocabData[dictOrder[dictPos]];
+      const blanked = item.sentence.replace(new RegExp(item.word, 'gi'), 'blank');
+      speakText(blanked, btn);
+    }
+
+    function revealDictationHint() {
+      const word = vocabData[dictOrder[dictPos]].word;
+      if (dictHintLen < word.length) dictHintLen++;
+      const display = word.split('').map((ch, idx) => idx < dictHintLen ? ch : '_').join(' ');
+      document.getElementById('dict-letter-hint').textContent = display;
+    }
+
+    function checkDictation() {
+      const realIdx = dictOrder[dictPos];
+      const target = vocabData[realIdx].word.toLowerCase();
+      const val = document.getElementById('dict-input').value.trim().toLowerCase();
+      const fb = document.getElementById('dict-feedback');
+      fb.classList.remove('hidden');
+
+      if (!val) return;
+      if (val === target) {
+        progressState.dictCorrect.add(realIdx);
+        missedSet.delete(realIdx);
+        fb.className = 'rounded-xl p-3.5 text-sm font-semibold text-center bg-sage-soft text-sage border border-sage/30';
+        fb.textContent = `Correct! You earned a feather badge for "${target}". 🪶`;
+        updateProgress();
+        renderDictation();
+        fb.classList.remove('hidden');
+      } else {
+        missedSet.add(realIdx);
+        fb.className = 'rounded-xl p-3.5 text-sm font-semibold text-center bg-amberwarm-soft text-amberwarm border border-amberwarm/40';
+        fb.textContent = `Not quite — try again or use a Letter Hint!`;
+        document.getElementById('missed-count').textContent = missedSet.size;
+        document.getElementById('btn-retry-missed').classList.remove('hidden');
+      }
+    }
+
+    function moveDictation(delta) {
+      dictPos = (dictPos + delta + dictOrder.length) % dictOrder.length;
+      renderDictation();
+    }
+
+    function shuffleDictation() {
+      dictOrder = vocabData.map((_, i) => i).sort(() => Math.random() - 0.5);
+      dictPos = 0;
+      renderDictation();
+    }
+
+    function retryMissedDictation() {
+      if (missedSet.size === 0) return;
+      dictOrder = Array.from(missedSet);
+      dictPos = 0;
+      renderDictation();
+    }
+
+    /* ---------------------------------------------------------
+       MODULE 3: STORY JOURNEY MAP & MATCHING
+       --------------------------------------------------------- */
+    const landmarks = [
+      {
+        badge: 'Stop 1 • Village Start',
+        title: 'Chief Sky Gives the Test',
+        zhTitle: '起點・天穹酋長設下試煉',
+        body: 'Chief Sky had led his people for many years, but now his step was slow and his hand trembled on his bow. He called three young men and said: "Go to the top of the mountain. Bring back to me what you find there."',
+        zhBody: '天穹酋長帶領族人多年，如今腳步緩慢、雙手顫抖。他召來三位年輕勇士說：「去到那座山頂，把你們在那裡找到的東西帶回來給我。」'
+      },
+      {
+        badge: 'Stop 2 • Halfway Up',
+        title: 'Black Bear & Sparkling Stones',
+        zhTitle: '半山腰・黑熊與閃亮石頭',
+        body: 'Black Bear stopped to rest halfway up the mountain and saw sparkling stones lining the trail. He gathered them to trade for food so his people would never be hungry. Chief Sky smiled fondly: "You have done well, my son."',
+        zhBody: '黑熊在半山腰休息時發現閃閃發光的石頭，便撿回去想換食物讓族人不挨餓。酋長慈愛地微笑說：「你做得很好，我的孩子。」'
+      },
+      {
+        badge: 'Stop 3 • Steep & Rugged Trail',
+        title: 'Gray Wolf & Healing Herbs',
+        zhTitle: '陡峭山路・灰狼與治病藥草',
+        body: 'Gray Wolf climbed higher where the trail became steep and rugged. He found healing herbs with pointed leaves and long roots so his people would never be sick. Chief Sky smiled fondly: "You have done well, my son."',
+        zhBody: '灰狼爬得更高，在陡峭崎嶇的山路上找到許多藥草與長根，想治好生病的族人。酋長同樣慈愛地說：「你做得很好，我的孩子。」'
+      },
+      {
+        badge: 'Stop 4 • The Highest Peak',
+        title: 'Soaring Eagle & Smoke Signal',
+        zhTitle: '雲霧巔峰・翱翔之鷹與求救煙霧',
+        body: 'Soaring Eagle passed the stones and herbs to reach the very peak. He returned on the 7th day with bleeding feet, torn clothes, and empty hands—but brought back a story: he saw a smoke signal across the valley calling for help ("We are dying" / "Come and help us"). Chief Sky placed the chief\'s robe over his shoulders.',
+        zhBody: '翱翔之鷹越過石頭與藥草登上最高峰。第七天他帶著流血的雙腳、破爛的衣服與空空的雙手歸來，卻帶回一個故事：他在對岸山谷看見求救煙霧訊號。酋長於是將酋長長袍披在他肩上。'
+      }
+    ];
+
+    function selectLandmark(idx) {
+      currentLandmark = idx;
+      progressState.landmarks.add(idx);
+      const lm = landmarks[idx];
+      document.getElementById('lm-badge').textContent = lm.badge;
+      document.getElementById('lm-title').textContent = lm.title;
+      document.getElementById('lm-zh-title').textContent = lm.zhTitle;
+      document.getElementById('lm-body').textContent = lm.body;
+      document.getElementById('lm-zh-body').textContent = lm.zhBody;
+      document.getElementById('lm-explored').textContent = progressState.landmarks.size;
+      updateProgress();
+    }
+
+    function speakLandmark(btn) {
+      const lm = landmarks[currentLandmark];
+      speakText(`${lm.title}. ${lm.body}`, btn);
+    }
+
+    // Character Comparison Match
+    const matchItems = [
+      { id: 'chief', name: 'Chief Sky', zh: '天穹酋長', correct: 'robe' },
+      { id: 'bear', name: 'Black Bear', zh: '黑熊', correct: 'stones' },
+      { id: 'wolf', name: 'Gray Wolf', zh: '灰狼', correct: 'herbs' },
+      { id: 'eagle', name: 'Soaring Eagle', zh: '翱翔之鷹', correct: 'smoke' }
+    ];
+
+    const matchOptions = [
+      { value: '', label: '— Choose a clue / 選擇配對 —' },
+      { value: 'stones', label: 'Sparkling stones to trade for food' },
+      { value: 'herbs', label: 'Healing herbs and long roots' },
+      { value: 'smoke', label: 'Smoke signal calling for help' },
+      { value: 'robe', label: 'Gave the test and passed on the robe' }
+    ];
+
+    function renderMatchGrid() {
+      document.getElementById('match-grid').innerHTML = matchItems.map(m => `
+        <div class="p-3.5 rounded-xl bg-parchment border border-sage/20 space-y-2">
+          <div class="font-serif font-bold text-ink text-sm">${m.name} <span class="zh-only text-sage font-sans text-xs ml-1">${m.zh}</span></div>
+          <select id="match-${m.id}" class="w-full px-3 py-2 rounded-lg border border-sage/30 bg-cream text-xs sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-amberwarm/40">
+            ${matchOptions.map(o => `<option value="${o.value}">${o.label}</option>`).join('')}
+          </select>
+        </div>
+      `).join('');
+    }
+
+    function checkCharacterMatches() {
+      let correct = 0;
+      matchItems.forEach(m => {
+        const val = document.getElementById('match-' + m.id).value;
+        if (val === m.correct) correct++;
+      });
+      const fb = document.getElementById('match-feedback');
+      fb.classList.remove('hidden');
+      if (correct === 4) {
+        progressState.matchedDone = true;
+        updateProgress();
+        fb.className = 'rounded-xl p-3.5 text-sm font-semibold bg-sage-soft text-sage border border-sage/30';
+        fb.textContent = 'Perfect! You matched all 4 characters correctly! Chief Sky chose a leader who sees beyond the mountain to help others in need. 🏔️';
+      } else {
+        fb.className = 'rounded-xl p-3.5 text-sm font-semibold bg-amberwarm-soft text-amberwarm border border-amberwarm/40';
+        fb.textContent = `You got ${correct} out of 4 right. Check the Story Map above and try again!`;
+      }
+    }
+
+    /* ---------------------------------------------------------
+       MODULE 4: LANGUAGE DETECTIVE
+       --------------------------------------------------------- */
+    const detectiveData = [
+      {
+        sentence: 'The hiker <u class="decoration-amberwarm decoration-2 font-bold">examined</u> the tree and saw claw marks.',
+        word: 'examined',
+        choices: ['ignored', 'looked closely at', 'climbed'],
+        answer: 1,
+        same: 'Both mean using your eyes carefully to notice details.',
+        diff: '“Examined” sounds more careful and scientific than “looked closely at.”',
+        zh: '「examined」與「looked closely at」都表示仔細看，但 examined 更有詳細檢查的語氣。'
+      },
+      {
+        sentence: 'This mountain is <u class="decoration-amberwarm decoration-2 font-bold">steep</u>. It reaches straight up!',
+        word: 'steep',
+        choices: ['rising sharply', 'flat and wide', 'very grassy'],
+        answer: 0,
+        same: 'Both describe a slope that goes up quickly.',
+        diff: '“Steep” is one quick, vivid word writers use for tall mountains.',
+        zh: '兩者都形容坡度很陡；「steep」更簡潔有畫面感。'
+      },
+      {
+        sentence: 'Wolf mothers treat their pups <u class="decoration-amberwarm decoration-2 font-bold">fondly</u>.',
+        word: 'fondly',
+        choices: ['angrily', 'lovingly', 'loudly'],
+        answer: 1,
+        same: 'Both show warm, caring affection.',
+        diff: '“Fondly” sounds gentle and tender, like a proud parent.',
+        zh: '「fondly」與「lovingly」都表達關愛，fondly 更帶有溫柔慈愛的感覺。'
+      },
+      {
+        sentence: 'Riders on <u class="decoration-amberwarm decoration-2 font-bold">rugged</u> trails go slowly.',
+        word: 'rugged',
+        choices: ['smooth', 'rough and rocky', 'straight'],
+        answer: 1,
+        same: 'Both tell us the trail is uneven and hard to travel.',
+        diff: '“Rugged” makes you picture sharp rocks and wild mountain paths.',
+        zh: '兩者都指路面不好走；「rugged」特別強調崎嶇多岩的荒野感。'
+      },
+      {
+        sentence: 'The buffalo is <u class="decoration-amberwarm decoration-2 font-bold">pausing</u> to drink water.',
+        word: 'pausing',
+        choices: ['stopping briefly', 'running fast', 'sleeping deeply'],
+        answer: 0,
+        same: 'Both mean taking a short break before moving again.',
+        diff: '“Pausing” sounds calm and ready to continue soon.',
+        zh: '兩者都表示短暫停下，準備稍後再繼續前進。'
+      },
+      {
+        sentence: 'The hungry eaglet <u class="decoration-amberwarm decoration-2 font-bold">pleaded</u> for food.',
+        word: 'pleaded',
+        choices: ['begged', 'laughed', 'sang'],
+        answer: 0,
+        same: 'Both mean asking very strongly for something.',
+        diff: '“Pleaded” sounds urgent and emotional, just like Soaring Eagle asking Chief Sky to help.',
+        zh: '「pleaded」與「begged」都代表懇求，pleaded 更帶有急切、動人的情感。'
+      }
+    ];
+
+    function renderDetective() {
+      document.getElementById('detective-list').innerHTML = detectiveData.map((d, idx) => `
+        <div class="hand-card p-5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-sm font-medium text-ink leading-relaxed">${idx + 1}. ${d.sentence}</p>
+            <button type="button" onclick="speakText('${d.sentence.replace(/<[^>]+>/g, '')}', this)"
+              class="tts-btn shrink-0 px-2.5 py-1 rounded-full bg-sage-soft text-sage text-xs font-bold hover:bg-sage hover:text-cream transition">
+              🔊
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${d.choices.map((c, cIdx) => `
+              <button type="button" onclick="answerDetective(${idx}, ${cIdx}, this)"
+                class="det-btn-${idx} px-3 py-1.5 rounded-full border border-sage/30 bg-parchment text-xs font-semibold text-ink hover:bg-mist-soft transition">
+                ${c}
+              </button>
+            `).join('')}
+          </div>
+          <div id="det-fb-${idx}" class="hidden rounded-xl p-3 text-xs space-y-1 bg-mist-soft border border-mist/30 text-ink">
+            <div><strong class="text-sage">Same:</strong> ${d.same}</div>
+            <div><strong class="text-amberwarm">Nuance:</strong> ${d.diff}</div>
+            <div class="zh-only text-mist font-semibold pt-1">${d.zh}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function answerDetective(qIdx, choiceIdx, btn) {
+      const item = detectiveData[qIdx];
+      document.querySelectorAll('.det-btn-' + qIdx).forEach(b => {
+        b.classList.remove('bg-sage', 'text-cream', 'bg-amberwarm-soft', 'text-amberwarm');
+      });
+      if (choiceIdx === item.answer) {
+        btn.classList.add('bg-sage', 'text-cream');
+        progressState.detectiveDone.add(qIdx);
+        updateProgress();
+        document.getElementById('det-fb-' + qIdx).classList.remove('hidden');
+      } else {
+        btn.classList.add('bg-amberwarm-soft', 'text-amberwarm');
+      }
+    }
+
+    /* ---------------------------------------------------------
+       MODULE 5: QUIZ & CULTURE
+       --------------------------------------------------------- */
+    const quizData = [
+      {
+        q: 'Why does Chief Sky need to find a new leader?',
+        choices: ['He is moving to another valley.', 'He has grown too old and weak to lead.', 'He wants to travel across the ocean.'],
+        ans: 1,
+        exp: 'His step was slow and his hand trembled on the bow, so he needed a new chief.',
+        zh: '因為天穹酋長年老體衰、腳步緩慢，雙手也顫抖了。'
+      },
+      {
+        q: 'What makes "Yonder Mountain" a legend?',
+        choices: ['It is a true science report about rocks.', 'It is an old story passed down for many years.', 'It only teaches math facts.'],
+        ans: 1,
+        exp: 'A legend is an old story told for many years whose events may or may not be true.',
+        zh: '傳說是流傳多年的古老故事，情節未必完全真實。'
+      },
+      {
+        q: 'What happened after 6 days of waiting for Soaring Eagle?',
+        choices: ['People began to murmur, but Chief Sky waited one day longer.', 'Chief Sky named Black Bear the new chief.', 'The village moved away from the mountain.'],
+        ans: 0,
+        exp: 'Chief Sky patiently told his people to wait one more day, and Soaring Eagle returned on day 7.',
+        zh: '村民開始低聲議論，但天穹酋長說：「我們再多等一天。」'
+      },
+      {
+        q: 'What did Soaring Eagle see from the top of Yonder Mountain?',
+        choices: ['A pile of glowing gold coins.', 'A smoke signal calling for help.', 'A river full of jumping fish.'],
+        ans: 1,
+        exp: 'He saw a smoke signal across the valley saying, "We are dying. Come and help us."',
+        zh: '他在山谷對面看見求救的煙霧訊號。'
+      },
+      {
+        q: 'Why did Chief Sky choose Soaring Eagle even though his hands were empty?',
+        choices: ['He ran the fastest up the trail.', 'He went to the top and saw others in need.', 'He found the biggest sparkling stone.'],
+        ans: 1,
+        exp: 'Chief Sky wanted a leader who climbed to the peak and cared for people beyond the mountain.',
+        zh: '因為他遵守指示登上最高峰，並看見遠方需要幫助的人。'
+      },
+      {
+        q: 'What did Robert H. Bushyhead compare the Cherokee language to?',
+        choices: ['The sound of a waterfall flowing.', 'The roar of a hungry bear.', 'The tick-tock of a clock.'],
+        ans: 0,
+        exp: 'He thought the Cherokee language was as beautiful as the sound of a waterfall flowing.',
+        zh: '他形容切羅基語美得像「瀑布流淌的聲音」。'
+      }
+    ];
+
+    function renderQuiz() {
+      document.getElementById('quiz-list').innerHTML = quizData.map((item, idx) => `
+        <div class="hand-card p-5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="font-semibold text-sm text-ink leading-snug">${idx + 1}. ${item.q}</h4>
+            <button type="button" onclick="speakText('${item.q.replace(/'/g, "\\'")}', this)"
+              class="tts-btn shrink-0 px-2.5 py-1 rounded-full bg-mist-soft text-mist text-xs font-bold hover:bg-mist hover:text-cream transition">
+              🔊
+            </button>
+          </div>
+          <div class="space-y-2">
+            ${item.choices.map((c, cIdx) => `
+              <button type="button" onclick="answerQuiz(${idx}, ${cIdx}, this)"
+                class="quiz-btn-${idx} w-full text-left px-3.5 py-2 rounded-xl border border-sage/25 bg-parchment text-xs sm:text-sm text-ink hover:bg-sage-soft transition">
+                ${c}
+              </button>
+            `).join('')}
+          </div>
+          <div id="quiz-fb-${idx}" class="hidden rounded-xl p-3 text-xs bg-sage-soft text-sage font-medium">
+            ✓ ${item.exp}
+            <div class="zh-only mt-1 text-ink-muted">${item.zh}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qIdx, cIdx, btn) {
+      const item = quizData[qIdx];
+      document.querySelectorAll('.quiz-btn-' + qIdx).forEach(b => {
+        b.classList.remove('bg-sage', 'text-cream', 'bg-amberwarm-soft', 'text-amberwarm');
+      });
+      if (cIdx === item.ans) {
+        btn.classList.add('bg-sage', 'text-cream');
+        progressState.quizDone.add(qIdx);
+        document.getElementById('quiz-score').textContent = progressState.quizDone.size;
+        document.getElementById('quiz-fb-' + qIdx).classList.remove('hidden');
+        updateProgress();
+      } else {
+        btn.classList.add('bg-amberwarm-soft', 'text-amberwarm');
+      }
+    }
+
+    function useStarter(text) {
+      const ta = document.getElementById('eq-textarea');
+      ta.value = text;
+      ta.focus();
+      speakText(text, null);
+    }
+
+    function speakReflection(btn) {
+      const txt = document.getElementById('eq-textarea').value.trim();
+      if (txt) speakText(txt, btn);
+    }
+
+    /* ---------------------------------------------------------
+       INITIALIZATION
+       --------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderVocabCards();
+      renderSentenceChips();
+      renderDictation();
+      selectLandmark(0);
+      renderMatchGrid();
+      renderDetective();
+      renderQuiz();
+      updateProgress();
+      // Preload voices for Web Speech API
+      if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+    });
+  </script>
+</body>
+</html>
